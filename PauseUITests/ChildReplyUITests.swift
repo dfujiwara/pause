@@ -52,17 +52,25 @@ final class ChildReplyUITests: XCTestCase {
         XCTAssertFalse(done.exists)
     }
 
-    func testDoneShowsThreeReplyOptionsUntilBackToCheckIn() throws {
+    func testDoneReplacesThreeGeneralRepliesWithThreeReplyOptions() throws {
         let app = try launch(scenario: "reply")
         let done = startListening(in: app)
         let reflection = app.staticTexts["“I heard you say ‘I wanted another turn.’”"]
         let support = app.staticTexts["“I’m here with you.”"]
         let invitation = app.staticTexts["“Do you want to tell me more?”"]
+        let generalReplies = app.staticTexts["General replies"]
+        let acknowledgment = app.staticTexts["“Thank you for telling me.”"]
+        XCTAssertTrue(generalReplies.exists)
+        XCTAssertTrue(acknowledgment.exists)
+        XCTAssertTrue(support.exists)
+        XCTAssertTrue(invitation.exists)
         XCTAssertFalse(reflection.exists)
         XCTAssertFalse(app.staticTexts["General suggestion"].exists)
         done.tap()
 
         XCTAssertTrue(reflection.waitForExistence(timeout: 5))
+        XCTAssertFalse(generalReplies.exists)
+        XCTAssertFalse(acknowledgment.exists)
         XCTAssertTrue(support.exists)
         XCTAssertTrue(invitation.exists)
         XCTAssertFalse(app.staticTexts["Listening…"].exists)
@@ -102,6 +110,7 @@ final class ChildReplyUITests: XCTestCase {
         startListening(in: app).tap()
 
         XCTAssertTrue(app.staticTexts["General suggestion"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["General replies"].exists)
         XCTAssertFalse(app.staticTexts["You can say"].exists)
     }
 
@@ -109,6 +118,7 @@ final class ChildReplyUITests: XCTestCase {
         let app = try launch(scenario: "lateReply")
         startListening(in: app).tap()
         XCTAssertTrue(app.staticTexts["Finding replies…"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["General replies"].exists)
         XCUIDevice.shared.press(.home)
         app.activate()
 

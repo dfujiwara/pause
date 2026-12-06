@@ -185,9 +185,26 @@ private struct PauseScreen: View {
                 }
                 Button("Cancel", action: returnToCheckIn)
                     .buttonStyle(.bordered)
+
+                Divider()
+                generalReplies
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 32)
+        }
+    }
+
+    private var generalReplies: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("General replies")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Text("Things you can say after listening.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text("“Thank you for telling me.”")
+            Text("“I’m here with you.”")
+            Text("“Do you want to tell me more?”")
         }
     }
 
