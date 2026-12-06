@@ -55,6 +55,9 @@ final class ChildReplyUITests: XCTestCase {
     func testDoneReplacesThreeGeneralRepliesWithThreeReplyOptions() throws {
         let app = try launch(scenario: "reply")
         let done = startListening(in: app)
+        let cancel = app.buttons["Cancel"]
+        XCTAssertTrue(cancel.isHittable)
+        XCTAssertEqual(done.frame.midY, cancel.frame.midY, accuracy: 1)
         let reflection = app.staticTexts["“I heard you say ‘I wanted another turn.’”"]
         let support = app.staticTexts["“I’m here with you.”"]
         let invitation = app.staticTexts["“Do you want to tell me more?”"]
@@ -143,7 +146,7 @@ final class ChildReplyUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["PAUSE_UI_TEST_REPLY"] = scenario
-        app.launchArguments = ["-speakOpeningCue", "NO"]
+        app.launchArguments = ["-speakOpeningCue", "NO", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
         app.launch()
         return app
         #endif
