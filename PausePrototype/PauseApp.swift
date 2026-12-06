@@ -180,13 +180,8 @@ private struct PauseScreen: View {
                     Label("Hearing speech", systemImage: "waveform")
                         .opacity(childExchange.hearsSpeech ? 1 : 0)
                         .accessibilityHidden(!childExchange.hearsSpeech)
-                    Button("Done", action: childExchange.finishListening)
-                        .buttonStyle(.borderedProminent)
                 }
-                Button("Cancel", action: returnToCheckIn)
-                    .buttonStyle(.bordered)
-
-                Divider()
+                exchangeActions
                 generalReplies
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -194,17 +189,39 @@ private struct PauseScreen: View {
         }
     }
 
+    @ViewBuilder
+    private var exchangeActions: some View {
+        let cancel = Button("Cancel", action: returnToCheckIn)
+            .buttonStyle(.bordered)
+        if childExchange.phase == .listening {
+            let done = Button("Done", action: childExchange.finishListening)
+                .buttonStyle(.borderedProminent)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    done
+                    cancel
+                }
+                .fixedSize(horizontal: true, vertical: false)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    done
+                    cancel
+                }
+            }
+            .controlSize(.large)
+        } else {
+            cancel.controlSize(.large)
+        }
+    }
+
     private var generalReplies: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("General replies")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+        CueSection("General replies") {
             Text("Things you can say after listening.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text("“Thank you for telling me.”")
-            Text("“I’m here with you.”")
-            Text("“Do you want to tell me more?”")
+            CueRow { Text("“Thank you for telling me.”") }
+            CueRow { Text("“I’m here with you.”") }
+            CueRow { Text("“Do you want to tell me more?”") }
         }
     }
 
@@ -318,43 +335,23 @@ private struct PauseScreen: View {
     }
 
     private var situationOptions: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Divider()
-                .padding(.bottom, 6)
-
-            Text("More cues (optional)")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
-
+        CueSection("More cues (optional)") {
             ForEach(Situation.allCases) { option in
                 Button {
                     showCue(for: option)
                 } label: {
-                    HStack {
-                        Text(option.rawValue)
-                            .font(.body.weight(.semibold))
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 12)
-                        Image(systemName: "checkmark")
-                            .opacity(situation == option ? 1 : 0)
-                            .accessibilityHidden(true)
+                    CueRow(isSelected: situation == option) {
+                        HStack {
+                            Text(option.rawValue)
+                            Spacer(minLength: 12)
+                            Image(systemName: "checkmark")
+                                .opacity(situation == option ? 1 : 0)
+                                .accessibilityHidden(true)
+                        }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .frame(minHeight: 52)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-                .overlay {
-                    if situation == option {
-                        RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(.primary.opacity(0.45), lineWidth: 1)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
-                }
                 .accessibilityAddTraits(situation == option ? .isSelected : [])
             }
         }
@@ -399,6 +396,51 @@ private struct PauseScreen: View {
         cue = newCue
         scrollPosition.scrollTo(edge: .top)
         AccessibilityNotification.Announcement("\(newCue.inward) You can say: \(newCue.outLoud)").post()
+    }
+}
+
+private struct CueSection<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: () -> Content
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.content = content
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Divider()
+                .padding(.bottom, 6)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            content()
+        }
+    }
+}
+
+private struct CueRow<Content: View>: View {
+    var isSelected = false
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12)
+        content()
+            .font(.body.weight(.semibold))
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .background(.quaternary, in: shape)
+            .overlay {
+                if isSelected {
+                    shape.strokeBorder(.primary.opacity(0.45), lineWidth: 1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
     }
 }
 
